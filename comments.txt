@@ -1,0 +1,103 @@
+import time           # For delays and timing
+import turtle         # For graphics and turtle movement
+import random         # For randomizing colors and movement
+
+# List of possible turtle colors
+COLORS = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'brown', 'violet', 'black']
+
+# Screen dimensions
+HEIGHT, WIDTH = 500, 500
+
+# 🖥️ Set up the turtle screen
+def setup_screen():
+    screen = turtle.Screen()              # Create the screen
+    screen.setup(WIDTH, HEIGHT)          # Set screen size
+    screen.title("Turtle Racing Game")   # Set window title
+
+# 🏁 Draw a dashed finish line across the top
+def draw_finish_line():
+    line = turtle.Turtle()               # Create a turtle to draw the line
+    line.hideturtle()                    # Hide its shape
+    line.pensize(2)                      # Set line thickness
+    line.color("gray")                   # Set line color
+    line.penup()
+    line.goto(-WIDTH // 2, HEIGHT // 2 - 20)  # Start at far left near top
+    line.pendown()
+
+    dash_length = 10                     # Length of each dash
+    gap_length = 5                       # Space between dashes
+    total_length = 0                     # Track total drawn length
+
+    while total_length < WIDTH:          # Keep drawing until full width
+        line.forward(dash_length)        # Draw dash
+        line.penup()
+        line.forward(gap_length)         # Skip gap
+        line.pendown()
+        total_length += dash_length + gap_length  # Update total length
+
+# 🎮 Ask user how many turtles to race
+def get_num_racers():
+    while True:
+        num = int(input("Enter number of racers (2-10): "))  # Get input
+        if 2 <= num <= 10:               # Valid range
+            return num
+        else:
+            print("Invalid input. Please enter a number between 2 and 10.")
+            continue
+
+# 🐢 Initial game setup
+racers = get_num_racers()               # Ask for number of racers
+print(racers)
+setup_screen()                          # Set up screen
+draw_finish_line()                      # Draw finish line
+
+random.shuffle(COLORS)                  # Shuffle color list
+colors = COLORS[:racers]                # Pick first N colors
+print(colors)
+
+# 🐢 Create turtle racers and position them
+def create_turtles(colors):
+    turtles = []
+    for i, color in enumerate(colors):
+        spacex = WIDTH // (len(colors) + 1)  # Horizontal spacing
+        racer = turtle.Turtle(shape='turtle')  # Create turtle
+        racer.color(color)                     # Set color
+        racer.left(90)                         # Face upward
+        racer.penup()
+        racer.setpos(spacex * (i + 1) - WIDTH // 2, -HEIGHT // 2 + 20)  # Start near bottom
+        racer.pendown()
+        turtles.append(racer)                  # Add to list
+    return turtles
+
+# 🏁 Run the race until one turtle wins
+def race(turtles):
+    turtles = create_turtles(colors)           # Create racers
+    while True:
+        for racer in turtles:
+            distance = random.randint(1, 10)   # Random move
+            racer.forward(distance)
+            x, y = racer.pos()                 # Get position
+            if y >= HEIGHT // 2 - 20:          # Check if crossed finish line
+                print(f"\n\033[1mThe winner is the {racer.color()[0]} turtle!🎉🎉\033[0m")
+                return                         # End race
+
+race(colors)                                   # Start first race
+time.sleep(5)                                  # Pause before closing
+
+# 🔁 Replay loop
+while True:
+    ans = input("Do you wanna play again?(Y/N)?: ")  # Ask to replay
+    if ans.lower() == 'y':
+        turtle.clearscreen()                  # Clear screen
+        racers = get_num_racers()             # Ask for new racer count
+        print(racers)
+        setup_screen()                        # Reset screen
+        draw_finish_line()                    # Redraw finish line
+        random.shuffle(COLORS)                # Shuffle colors
+        colors = COLORS[:racers]              # Pick new colors
+        print(colors)
+        race(colors)                          # Start new race
+        time.sleep(5)                         # Pause after race
+    else:
+        print("\033[1mThank you for playing! Goodbye!\033[0m")  # Exit message
+        break                                 # Exit loop
